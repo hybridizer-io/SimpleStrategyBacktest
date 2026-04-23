@@ -30,8 +30,8 @@ namespace StrategyBacktest
 
 
             // Warmup
-
-            BacktestAll(prices, N, returns, SHORT_MA_MIN, ShortRange, LONG_MA_MIN, LongRange);
+            var wrapper = CreateGpuWrapper();
+            wrapper.BacktestAll(prices, N, returns, SHORT_MA_MIN, ShortRange, LONG_MA_MIN, LongRange);
 
             Console.WriteLine("    done");
 
@@ -39,7 +39,7 @@ namespace StrategyBacktest
             Console.Write("Running benchmark...                   ");
             var sw = Stopwatch.StartNew();
 
-            BacktestAll(prices, N, returns, SHORT_MA_MIN, ShortRange, LONG_MA_MIN, LongRange);
+            wrapper.BacktestAll(prices, N, returns, SHORT_MA_MIN, ShortRange, LONG_MA_MIN, LongRange);
 
             sw.Stop();
             Console.WriteLine($"{sw.ElapsedMilliseconds,8} ms");
@@ -74,7 +74,7 @@ namespace StrategyBacktest
         // =================================================================
         //  Core backtest — iterates over all parameter combinations
         // =================================================================
-
+        [EntryPoint]
         public static void BacktestAll(
             float[] prices, int priceCount,
             float[] returns,
@@ -99,7 +99,7 @@ namespace StrategyBacktest
         // =================================================================
         //  Single backtest for one (shortMA, longMA) parameter combination
         // =================================================================
-
+        [Kernel]
         public static float RunBacktest(float[] prices, int priceCount, int shortPeriod, int longPeriod)
         {
             float equity = 10000.0f;
